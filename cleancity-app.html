@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CleanCity — Signalez les déchets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root {
+--bg: #0a0f0a;
+--surface: #111911;
+--surface2: #182018;
+--green: #4ade80;
+--green-dark: #166534;
+--green-glow: rgba(74, 222, 128, 0.15);
+--orange: #fb923c;
+--red: #f87171;
+--text: #e8f5e8;
+--text-muted: #6b7c6b;
+--border: #1e2e1e;
+--font-display: 'Syne', sans-serif;
+--font-mono: 'Space Mono', monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+background: var(--bg);
+color: var(--text);
+font-family: var(--font-mono);
+min-height: 100vh;
+overflow-x: hidden;
+}
+body::before {
+content: '';
+position: fixed;
+inset: 0;
+background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+pointer-events: none;
+z-index: 999;
+opacity: 0.4;
+}
+header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 1.2rem 2rem;
+border-bottom: 1px solid var(--border);
+position: sticky;
+top: 0;
+background: rgba(10,15,10,0.92);
+backdrop-filter: blur(12px);
+z-index: 100;
+}
+.logo {
+font-family: var(--font-display);
+font-weight: 800;
+font-size: 1.5rem;
+color: var(--green);
+letter-spacing: -0.02em;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.logo-dot {
+width: 10px;
+height: 10px;
+background: var(--green);
+border-radius: 50%;
+animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+0%,100% { transform: scale(1); opacity: 1; }
+50% { transform: scale(1.4); opacity: 0.6; }
+}
+.status-badge {
+font-size: 0.65rem;
+padding: 0.3rem 0.8rem;
+border-radius: 20px;
+border: 1px solid;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+}
+.status-badge.live {
+border-color: var(--green);
+color: var(--green);
+background: var(--green-glow);
+}
+.hero {
+padding: 4rem 2rem 3rem;
+max-width: 900px;
+margin: 0 auto;
+}
+.hero-tag {
+font-size: 0.7rem;
+color: var(--green);
+letter-spacing: 0.15em;
+text-transform: uppercase;
+margin-bottom: 1rem;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.hero-tag::before {
+content: '';
+display: inline-block;
+width: 24px;
+height: 1px;
+background: var(--green);
+}
+h1 {
+font-family: var(--font-display);
+font-size: clamp(2.2rem, 6vw, 4rem);
+font-weight: 800;
+line-height: 1.05;
+letter-spacing: -0.03em;
+margin-bottom: 1.2rem;
+}
+h1 span { color: var(--green); }
+.hero-sub {
+color: var(--text-muted);
+font-size: 0.85rem;
+line-height: 1.8;
+max-width: 500px;
+}
+.steps {
+display: flex;
+gap: 0;
+margin: 3rem 2rem;
+max-width: 900px;
+margin-left: auto;
+margin-right: auto;
+border: 1px solid var(--border);
+border-radius: 12px;
+overflow: hidden;
+}
+.step {
+flex: 1;
+padding: 1rem;
+text-align: center;
+position: relative;
+background: var(--surface);
+transition: background 0.3s;
+cursor: default;
+}
+.step:not(:last-child)::after {
+content: '';
+position: absolute;
+right: 0;
+top: 20%;
+height: 60%;
+width: 1px;
+background: var(--border);
+}
+.step.active { background: var(--green-glow); }
+.step.done { background: rgba(74,222,128,0.05); }
+.step-num {
+font-family: var(--font-display);
+font-size: 1.4rem;
+font-weight: 800;
+color: var(--border);
+transition: color 0.3s;
+}
+.step.active .step-num, .step.done .step-num { color: var(--green); }
+.step-label {
+font-size: 0.6rem;
+color: var(--text-muted);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+margin-top: 0.2rem;
+}
+.form-container {
+max-width: 900px;
+margin: 0 auto;
+padding: 0 2rem 6rem;
+}
+.card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 16px;
+padding: 2rem;
+margin-bottom: 1.5rem;
+position: relative;
+overflow: hidden;
+}
+.card::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 2px;
+background: linear-gradient(90deg, transparent, var(--green), transparent);
+opacity: 0;
+transition: opacity 0.3s;
+}
+.card:focus-within::before { opacity: 1; }
+.card-title {
+font-family: var(--font-display);
+font-weight: 600;
+font-size: 1rem;
+margin-bottom: 1.5rem;
+display: flex;
+align-items: center;
+gap: 0.8rem;
+}
+.card-title .icon {
+width: 32px;
+height: 32px;
+background: var(--green-glow);
+border: 1px solid rgba(74,222,128,0.3);
+border-radius: 8px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1rem;
+}
+.camera-zone {
+background: var(--surface2);
+border: 2px dashed var(--border);
+border-radius: 12px;
+aspect-ratio: 16/9;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 1rem;
+position: relative;
+overflow: hidden;
+cursor: pointer;
+transition: border-color 0.3s;
+}
+.camera-zone:hover { border-color: var(--green); }
+#videoPreview, #photoPreview, #videoCapture {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+object-fit: cover;
+display: none;
+}
+.camera-placeholder {
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0.8rem;
+z-index: 1;
+}
+.camera-placeholder svg { opacity: 0.3; }
+.camera-placeholder p {
+font-size: 0.8rem;
+color: var(--text-muted);
+text-align: center;
+}
+.rec-indicator {
+position: absolute;
+top: 1rem;
+left: 1rem;
+background: var(--red);
+color: white;
+font-size: 0.65rem;
+padding: 0.3rem 0.7rem;
+border-radius: 20px;
+display: none;
+align-items: center;
+gap: 0.4rem;
+font-weight: 700;
+letter-spacing: 0.1em;
+z-index: 10;
+}
+.rec-dot {
+width: 6px;
+height: 6px;
+background: white;
+border-radius: 50%;
+animation: blink 1s infinite;
+}
+@keyframes blink {
+0%,100% { opacity: 1; }
+50% { opacity: 0; }
+}
+.timer-display {
+position: absolute;
+bottom: 1rem;
+right: 1rem;
+background: rgba(0,0,0,0.6);
+color: white;
+font-family: var(--font-mono);
+font-size: 0.9rem;
+padding: 0.3rem 0.8rem;
+border-radius: 8px;
+display: none;
+z-index: 10;
+}
+.cam-controls {
+display: flex;
+gap: 0.8rem;
+margin-top: 1rem;
+flex-wrap: wrap;
+}
+.upload-zone {
+border: 2px dashed var(--border);
+border-radius: 12px;
+padding: 2rem;
+text-align: center;
+cursor: pointer;
+transition: all 0.3s;
+position: relative;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+border-color: var(--green);
+background: var(--green-glow);
+}
+.upload-zone input[type="file"] {
+position: absolute;
+inset: 0;
+width: 100%;
+height: 100%;
+opacity: 0;
+cursor: pointer;
+}
+.upload-label {
+font-size: 0.8rem;
+color: var(--text-muted);
+pointer-events: none;
+}
+.upload-label strong { color: var(--green); }
+.field { margin-bottom: 1.2rem; }
+label {
+display: block;
+font-size: 0.7rem;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(--text-muted);
+margin-bottom: 0.5rem;
+}
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+select,
+textarea {
+width: 100%;
+background: var(--surface2);
+border: 1px solid var(--border);
+border-radius: 8px;
+color: var(--text);
+font-family: var(--font-mono);
+font-size: 0.85rem;
+padding: 0.75rem 1rem;
+outline: none;
+transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus, select:focus, textarea:focus {
+border-color: var(--green);
+box-shadow: 0 0 0 3px var(--green-glow);
+}
+select option { background: var(--surface2); }
+textarea { resize: vertical; min-height: 100px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media(max-width: 600px) { .field-row { grid-template-columns: 1fr; } }
+.gps-block {
+background: var(--surface2);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 1rem;
+display: flex;
+align-items: center;
+gap: 1rem;
+margin-bottom: 1rem;
+}
+.gps-coords {
+flex: 1;
+font-size: 0.8rem;
+}
+.gps-coords .coords-val {
+color: var(--green);
+font-weight: 700;
+font-size: 0.9rem;
+margin-top: 0.2rem;
+}
+.gps-coords .coords-val.pending { color: var(--text-muted); font-style: italic; }
+.btn {
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+padding: 0.7rem 1.4rem;
+border-radius: 8px;
+border: none;
+cursor: pointer;
+font-family: var(--font-mono);
+font-size: 0.8rem;
+font-weight: 700;
+letter-spacing: 0.05em;
+transition: all 0.2s;
+text-transform: uppercase;
+white-space: nowrap;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-primary {
+background: var(--green);
+color: #0a0f0a;
+}
+.btn-primary:hover:not(:disabled) {
+background: #86efac;
+transform: translateY(-1px);
+box-shadow: 0 4px 20px rgba(74,222,128,0.3);
+}
+.btn-outline {
+background: transparent;
+color: var(--text);
+border: 1px solid var(--border);
+}
+.btn-outline:hover:not(:disabled) {
+border-color: var(--green);
+color: var(--green);
+}
+.btn-danger {
+background: transparent;
+color: var(--red);
+border: 1px solid rgba(248,113,113,0.3);
+}
+.btn-danger:hover:not(:disabled) { background: rgba(248,113,113,0.1); }
+.btn-orange {
+background: transparent;
+color: var(--orange);
+border: 1px solid rgba(251,146,60,0.3);
+}
+.btn-orange:hover:not(:disabled) { background: rgba(251,146,60,0.1); }
+.btn-lg {
+padding: 1rem 2rem;
+font-size: 0.9rem;
+border-radius: 10px;
+width: 100%;
+justify-content: center;
+}
+.progress-wrap {
+margin-top: 1rem;
+display: none;
+}
+.progress-label {
+font-size: 0.7rem;
+color: var(--text-muted);
+margin-bottom: 0.5rem;
+display: flex;
+justify-content: space-between;
+}
+.progress-bar {
+height: 4px;
+background: var(--border);
+border-radius: 2px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: var(--green);
+border-radius: 2px;
+width: 0%;
+transition: width 0.3s ease;
+}
+.checklist {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 0.8rem;
+}
+.checklist li {
+display: flex;
+align-items: center;
+gap: 0.8rem;
+font-size: 0.8rem;
+color: var(--text-muted);
+transition: color 0.3s;
+}
+.checklist li.done { color: var(--text); }
+.check-icon {
+width: 20px;
+height: 20px;
+border-radius: 50%;
+border: 1.5px solid var(--border);
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+font-size: 0.6rem;
+transition: all 0.3s;
+}
+.checklist li.done .check-icon {
+background: var(--green);
+border-color: var(--green);
+color: #0a0f0a;
+}
+.checklist li.pending .check-icon { border-color: var(--orange); }
+.checklist li.error .check-icon { border-color: var(--red); color: var(--red); }
+.modal-overlay {
+position: fixed;
+inset: 0;
+background: rgba(0,0,0,0.85);
+backdrop-filter: blur(8px);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 200;
+padding: 1.5rem;
+opacity: 0;
+pointer-events: none;
+transition: opacity 0.3s;
+}
+.modal-overlay.open {
+opacity: 1;
+pointer-events: all;
+}
+.modal {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 20px;
+padding: 2.5rem;
+max-width: 480px;
+width: 100%;
+text-align: center;
+transform: translateY(20px);
+transition: transform 0.3s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-icon {
+width: 70px;
+height: 70px;
+background: var(--green-glow);
+border: 2px solid var(--green);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 2rem;
+margin: 0 auto 1.5rem;
+}
+.modal h2 {
+font-family: var(--font-display);
+font-size: 1.4rem;
+margin-bottom: 0.8rem;
+}
+.modal p {
+color: var(--text-muted);
+font-size: 0.8rem;
+line-height: 1.8;
+margin-bottom: 1.5rem;
+}
+.modal-ref {
+background: var(--surface2);
+border: 1px solid var(--border);
+border-radius: 8px;
+padding: 0.8rem 1.2rem;
+font-size: 0.85rem;
+color: var(--green);
+margin-bottom: 1.5rem;
+letter-spacing: 0.05em;
+}
+#toast {
+position: fixed;
+bottom: 2rem;
+left: 50%;
+transform: translateX(-50%) translateY(100px);
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 10px;
+padding: 1rem 1.5rem;
+font-size: 0.8rem;
+z-index: 300;
+transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+max-width: 380px;
+width: calc(100% - 3rem);
+display: flex;
+align-items: center;
+gap: 0.8rem;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.success { border-color: var(--green); }
+#toast.error { border-color: var(--red); }
+#toast.warning { border-color: var(--orange); }
+#dashboardSection {
+display: none;
+max-width: 900px;
+margin: 0 auto;
+padding: 0 2rem 6rem;
+}
+.reports-grid {
+display: grid;
+gap: 1rem;
+}
+.report-card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 1.2rem;
+display: flex;
+gap: 1rem;
+align-items: flex-start;
+}
+.report-thumb {
+width: 80px;
+height: 60px;
+border-radius: 8px;
+background: var(--surface2);
+object-fit: cover;
+flex-shrink: 0;
+}
+.report-info { flex: 1; min-width: 0; }
+.report-info h4 {
+font-size: 0.85rem;
+margin-bottom: 0.3rem;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+.report-info p {
+font-size: 0.7rem;
+color: var(--text-muted);
+margin-bottom: 0.4rem;
+}
+.report-status {
+font-size: 0.6rem;
+padding: 0.2rem 0.6rem;
+border-radius: 20px;
+display: inline-block;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+}
+.rs-sent {
+background: rgba(74,222,128,0.1);
+color: var(--green);
+border: 1px solid rgba(74,222,128,0.3);
+}
+.rs-pending {
+background: rgba(251,146,60,0.1);
+color: var(--orange);
+border: 1px solid rgba(251,146,60,0.3);
+}
+.tab-nav {
+display: flex;
+gap: 0.5rem;
+padding: 0 2rem;
+max-width: 900px;
+margin: 0 auto 2rem;
+}
+.tab-btn {
+background: transparent;
+border: 1px solid var(--border);
+border-radius: 8px;
+color: var(--text-muted);
+font-family: var(--font-mono);
+font-size: 0.7rem;
+padding: 0.5rem 1rem;
+cursor: pointer;
+transition: all 0.2s;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+}
+.tab-btn.active {
+background: var(--green-glow);
+border-color: var(--green);
+color: var(--green);
+}
+.config-banner {
+background: rgba(251,146,60,0.08);
+border: 1px solid rgba(251,146,60,0.3);
+border-radius: 12px;
+padding: 1.2rem 1.5rem;
+margin-bottom: 2rem;
+font-size: 0.75rem;
+line-height: 1.8;
+color: var(--orange);
+}
+.config-banner strong { font-size: 0.85rem; display: block; margin-bottom: 0.5rem; }
+.config-banner code {
+background: rgba(251,146,60,0.15);
+padding: 0.1rem 0.4rem;
+border-radius: 4px;
+font-family: var(--font-mono);
+}
+.media-preview-grid {
+display: flex;
+gap: 0.8rem;
+flex-wrap: wrap;
+margin-top: 1rem;
+}
+.media-thumb-wrap {
+position: relative;
+border-radius: 8px;
+overflow: hidden;
+border: 1px solid var(--border);
+}
+.media-thumb {
+width: 80px;
+height: 60px;
+object-fit: cover;
+display: block;
+}
+.media-remove {
+position: absolute;
+top: 2px;
+right: 2px;
+background: rgba(0,0,0,0.7);
+border: none;
+color: white;
+border-radius: 4px;
+width: 18px;
+height: 18px;
+cursor: pointer;
+font-size: 0.7rem;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+@media(max-width: 600px) {
+header { padding: 1rem; }
+.hero { padding: 2rem 1rem; }
+.steps { margin: 1.5rem 1rem; }
+.form-container { padding: 0 1rem 4rem; }
+.tab-nav { padding: 0 1rem; }
+#dashboardSection { padding: 0 1rem 4rem; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">
+<div class="logo-dot"></div>
+CleanCity
+</div>
+<div id="connectionBadge" class="status-badge live">✓ En ligne</div>
+</header>
+
+<section class="hero">
+<div class="hero-tag">Plateforme citoyenne</div>
+<h1>Signalez les<br><span>déchets sauvages</span></h1>
+<p class="hero-sub">Filmez, localisez, envoyez. Votre signalement est transmis pour traitement et la commune pourra vous recontacter si nécessaire.</p>
+</section>
+
+<div class="tab-nav">
+<button class="tab-btn active" onclick="switchTab('form')">📸 Nouveau signalement</button>
+<button class="tab-btn" onclick="switchTab('dashboard')">📋 Mes signalements</button>
+</div>
+
+<div id="formSection">
+<div class="steps">
+<div class="step active" id="step1"><div class="step-num">1</div><div class="step-label">Média</div></div>
+<div class="step" id="step2"><div class="step-num">2</div><div class="step-label">Infos</div></div>
+<div class="step" id="step3"><div class="step-num">3</div><div class="step-label">Envoi</div></div>
+</div>
+
+<div class="form-container">
+<div class="card">
+<div class="card-title"><div class="icon">📷</div>Média du signalement</div>
+<div class="camera-zone" id="cameraZone">
+<div class="rec-indicator" id="recIndicator"><span class="rec-dot"></span>REC</div>
+<video id="videoPreview" autoplay playsinline muted></video>
+<canvas id="videoCapture"></canvas>
+<img id="photoPreview" alt="Aperçu photo">
+<div class="camera-placeholder" id="cameraPlaceholder">
+<svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+<path d="M4 7h3l2-3h6l2 3h3v12H4z"></path>
+<circle cx="12" cy="13" r="4"></circle>
+</svg>
+<p>Cliquer pour prendre une photo ou déposer une image ici</p>
+</div>
+<div class="timer-display" id="timerDisplay">00:00</div>
+</div>
+<div class="cam-controls">
+<button class="btn btn-primary" type="button" id="startCamBtn">Démarrer caméra</button>
+<button class="btn btn-outline" type="button" id="captureBtn" disabled>Capturer</button>
+<button class="btn btn-danger" type="button" id="stopCamBtn" disabled>Arrêter</button>
+</div>
+<div class="upload-zone" id="uploadZone">
+<input type="file" id="fileInput" accept="image/*">
+<div class="upload-label">Ou <strong>téléversez une photo</strong> depuis votre appareil</div>
+</div>
+<div class="media-preview-grid" id="mediaPreviewGrid"></div>
+</div>
+
+<div class="card">
+<div class="card-title"><div class="icon">📝</div>Informations du signalement</div>
+<form id="reportForm">
+<div class="field-row">
+<div class="field">
+<label for="nom">Nom</label>
+<input type="text" id="nom" required>
+</div>
+<div class="field">
+<label for="tel">Téléphone</label>
+<input type="tel" id="tel" required>
+</div>
+</div>
+
+<div class="field">
+<label for="email">Email</label>
+<input type="email" id="email">
+</div>
+
+<div class="field-row">
+<div class="field">
+<label for="quartier">Quartier</label>
+<input type="text" id="quartier" required>
+</div>
+<div class="field">
+<label for="ville">Ville</label>
+<input type="text" id="ville" value="Douala" required>
+</div>
+</div>
+
+<div class="field">
+<label for="description">Description</label>
+<textarea id="description" required></textarea>
+</div>
+
+<div class="field">
+<label for="typeDechet">Type de déchets</label>
+<select id="typeDechet" required>
+<option value="">Choisir</option>
+<option value="ménagers">Ménagers</option>
+<option value="plastiques">Plastiques</option>
+<option value="gravats">Gravats</option>
+<option value="industriels">Industriels</option>
+<option value="autres">Autres</option>
+</select>
+</div>
+
+<div class="gps-block">
+<div class="gps-coords">
+<div>Position GPS</div>
+<div class="coords-val pending" id="coordsVal">En attente de géolocalisation...</div>
+</div>
+<button class="btn btn-outline" type="button" id="gpsBtn">Obtenir GPS</button>
+</div>
+
+<button class="btn btn-primary btn-lg" type="submit">Envoyer le signalement</button>
+</form>
+</div>
+
+<div class="card">
+<div class="card-title"><div class="icon">✅</div>Liste de vérification</div>
+<ul class="checklist">
+<li class="pending" id="checkMedia"><span class="check-icon">1</span>Média ajouté</li>
+<li class="pending" id="checkInfos"><span class="check-icon">2</span>Informations remplies</li>
+<li class="pending" id="checkGps"><span class="check-icon">3</span>Position GPS obtenue</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div id="dashboardSection">
+<div class="card">
+<div class="card-title"><div class="icon">📋</div>Mes signalements</div>
+<div class="reports-grid" id="reportsGrid"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="successModal">
+<div class="modal">
+<div class="modal-icon">✓</div>
+<h2>Signalement enregistré</h2>
+<p>Votre signalement a bien été reçu. La commune vous rappellera bientôt si besoin.</p>
+<div class="modal-ref" id="reportRef"></div>
+<button class="btn btn-primary" type="button" onclick="closeModal()">Fermer</button>
+</div>
+</div>
+
+<div id="toast"></div>
+<script>
+const APP_KEY = 'cleancity_reports_v1';
+let currentMedia = [];
+let currentGps = null;
+let currentStream = null;
+
+window.APP_CONFIG = {
+emailCommune: "commune@example.cm",
+emailHysacam: "hysacam@hysacam.cm",
+whatsappCommune: "237XXXXXXXXX",
+whatsappHysacam: "237XXXXXXXXX",
+emailJSServiceId: "TON_SERVICE_ID",
+emailJSTemplateId: "TON_TEMPLATE_ID",
+emailJSPublicKey: "TA_CLE_PUBLIQUE"
+};
+
+function loadReports() {
+return JSON.parse(localStorage.getItem(APP_KEY) || '[]');
+}
+
+function saveReports(reports) {
+localStorage.setItem(APP_KEY, JSON.stringify(reports));
+}
+
+function toast(message, type='warning') {
+const el = document.getElementById('toast');
+el.textContent = message;
+el.className = '';
+el.id = 'toast';
+el.classList.add(type, 'show');
+setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function updateChecks() {
+document.getElementById('checkMedia').className = currentMedia.length ? 'done' : 'pending';
+document.getElementById('checkInfos').className = (document.getElementById('nom').value && document.getElementById('tel').value && document.getElementById('quartier').value && document.getElementById('description').value && document.getElementById('typeDechet').value) ? 'done' : 'pending';
+document.getElementById('checkGps').className = currentGps ? 'done' : 'pending';
+}
+
+function switchTab(tab) {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.tab-btn')[tab === 'form' ? 0 : 1].classList.add('active');
+document.getElementById('formSection').style.display = tab === 'form' ? 'block' : 'none';
+document.getElementById('dashboardSection').style.display = tab === 'dashboard' ? 'block' : 'none';
+if (tab === 'dashboard') renderReports();
+}
+
+function closeModal() {
+document.getElementById('successModal').classList.remove('open');
+}
+
+function openModal(ref) {
+document.getElementById('reportRef').textContent = `Référence: ${ref}`;
+document.getElementById('successModal').classList.add('open');
+}
+
+function generateRef() {
+return 'CC-' + Date.now().toString(36).toUpperCase();
+}
+
+function readFileAsDataURL(file) {
+return new Promise((resolve, reject) => {
+const reader = new FileReader();
+reader.onload = () => resolve(reader.result);
+reader.onerror = reject;
+reader.readAsDataURL(file);
+});
+}
+
+function addMediaPreview(src) {
+currentMedia.push(src);
+renderMediaPreviews();
+updateChecks();
+}
+
+function renderMediaPreviews() {
+const grid = document.getElementById('mediaPreviewGrid');
+grid.innerHTML = currentMedia.map((src, i) => `
+<div class="media-thumb-wrap">
+<img class="media-thumb" src="${src}">
+<button class="media-remove" type="button" onclick="removeMedia(${i})">×</button>
+</div>
+`).join('');
+document.getElementById('cameraPlaceholder').style.display = currentMedia.length ? 'none' : 'flex';
+}
+
+function removeMedia(index) {
+currentMedia.splice(index, 1);
+renderMediaPreviews();
+updateChecks();
+}
+
+function startCamera() {
+navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
+.then(stream => {
+currentStream = stream;
+const video = document.getElementById('videoPreview');
+video.srcObject = stream;
+video.style.display = 'block';
+document.getElementById('cameraPlaceholder').style.display = 'none';
+document.getElementById('captureBtn').disabled = false;
+document.getElementById('stopCamBtn').disabled = false;
+document.getElementById('startCamBtn').disabled = true;
+toast('Caméra démarrée', 'warning');
+})
+.catch(() => toast('Caméra indisponible', 'error'));
+}
+
+function stopCamera() {
+if (currentStream) {
+currentStream.getTracks().forEach(t => t.stop());
+currentStream = null;
+}
+document.getElementById('videoPreview').style.display = 'none';
+document.getElementById('captureBtn').disabled = true;
+document.getElementById('stopCamBtn').disabled = true;
+document.getElementById('startCamBtn').disabled = false;
+document.getElementById('cameraPlaceholder').style.display = currentMedia.length ? 'none' : 'flex';
+}
+
+function capturePhoto() {
+const video = document.getElementById('videoPreview');
+if (!video.srcObject) return;
+const canvas = document.getElementById('videoCapture');
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+canvas.getContext('2d').drawImage(video, 0, 0);
+const src = canvas.toDataURL('image/jpeg', 0.9);
+addMediaPreview(src);
+toast('Photo capturée', 'warning');
+}
+
+function getGps() {
+if (!navigator.geolocation) {
+toast('Géolocalisation non supportée', 'error');
+return;
+}
+document.getElementById('coordsVal').textContent = 'Recherche du GPS...';
+navigator.geolocation.getCurrentPosition(pos => {
+currentGps = {
+lat: pos.coords.latitude.toFixed(6),
+lng: pos.coords.longitude.toFixed(6)
+};
+document.getElementById('coordsVal').textContent = `${currentGps.lat}, ${currentGps.lng}`;
+document.getElementById('coordsVal').classList.remove('pending');
+updateChecks();
+toast('Position GPS obtenue', 'warning');
+}, () => {
+document.getElementById('coordsVal').textContent = 'Impossible d’obtenir le GPS';
+toast('GPS non disponible', 'error');
+});
+}
+
+function deleteReport(ref) {
+const reports = loadReports().filter(r => r.ref !== ref);
+saveReports(reports);
+renderReports();
+toast('Signalement supprimé', 'warning');
+}
+
+function renderReports() {
+const reports = loadReports();
+const grid = document.getElementById('reportsGrid');
+if (!reports.length) {
+grid.innerHTML = '<p style="color: var(--text-muted); font-size: 0.8rem;">Aucun signalement enregistré.</p>';
+return;
+}
+grid.innerHTML = reports.slice().reverse().map(r => `
+<div class="report-card">
+${r.media?.[0] ? `<img class="report-thumb" src="${r.media[0]}">` : '<div class="report-thumb"></div>'}
+<div class="report-info">
+<h4>${r.typeDechet} — ${r.quartier}</h4>
+<p>${r.ville} · ${r.date}</p>
+<p>${r.description}</p>
+<span class="report-status ${r.status === 'envoyé' ? 'rs-sent' : 'rs-pending'}">${r.status}</span>
+<div style="margin-top: 0.8rem;">
+<button class="btn btn-danger" type="button" onclick="deleteReport('${r.ref}')">Supprimer</button>
+</div>
+</div>
+</div>
+`).join('');
+}
+
+document.getElementById('startCamBtn').addEventListener('click', startCamera);
+document.getElementById('captureBtn').addEventListener('click', capturePhoto);
+document.getElementById('stopCamBtn').addEventListener('click', stopCamera);
+document.getElementById('gpsBtn').addEventListener('click', getGps);
+
+document.getElementById('fileInput').addEventListener('change', async e => {
+for (const file of e.target.files) {
+const src = await readFileAsDataURL(file);
+addMediaPreview(src);
+}
+e.target.value = '';
+stopCamera();
+});
+
+document.getElementById('cameraZone').addEventListener('click', () => {
+if (!currentStream) startCamera();
+else capturePhoto();
+});
+
+document.getElementById('reportForm').addEventListener('submit', e => {
+e.preventDefault();
+const report = {
+ref: generateRef(),
+nom: document.getElementById('nom').value.trim(),
+tel: document.getElementById('tel').value.trim(),
+email: document.getElementById('email').value.trim(),
+quartier: document.getElementById('quartier').value.trim(),
+ville: document.getElementById('ville').value.trim(),
+description: document.getElementById('description').value.trim(),
+typeDechet: document.getElementById('typeDechet').value,
+gps: currentGps,
+media: [...currentMedia],
+date: new Date().toLocaleString('fr-FR'),
+status: 'envoyé'
+};
+const reports = loadReports();
+reports.push(report);
+saveReports(reports);
+renderReports();
+openModal(report.ref);
+toast('Signalement enregistré', 'warning');
+e.target.reset();
+currentMedia = [];
+currentGps = null;
+document.getElementById('coordsVal').textContent = 'En attente de géolocalisation...';
+document.getElementById('coordsVal').classList.add('pending');
+renderMediaPreviews();
+updateChecks();
+stopCamera();
+});
+
+window.switchTab = switchTab;
+window.closeModal = closeModal;
+window.removeMedia = removeMedia;
+window.deleteReport = deleteReport;
+
+renderMediaPreviews();
+updateChecks();
+renderReports();
+</script>
+</body>
+</html>
