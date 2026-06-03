@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BusTicket Cameroun - Réservez votre ticket de bus</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Outfit", sans-serif;
+      background: #0A0A0F;
+      color: #F0EEE8;
+      min-height: 100vh;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(10,10,15,0.95);
+      border-bottom: 1px solid rgba(255,165,0,0.15);
+      padding: 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+      backdrop-filter: blur(16px);
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #FF8C00, #FFD700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+      cursor: pointer;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-link {
+      padding: 7px 16px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #B0AEA8;
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      background: rgba(255,165,0,0.12);
+      border: 1px solid rgba(255,165,0,0.3);
+      color: #FFD700;
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #0A0A0F 0%, #1A0F00 50%, #0A0A0F 100%);
+      padding: 80px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 6vw, 48px);
+      font-weight: 900;
+      background: linear-gradient(135deg, #FFFFFF 30%, #FFD700);-webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .hero-sub {
+      font-size: 16px;
+      color: #B0AEA8;
+      max-width: 550px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+
+    /* BOUTON */
+    .cta-btn {
+      background: linear-gradient(135deg, #FF8C00, #FFD700);
+      color: #0A0A0F;
+      border: none;
+      border-radius: 20px;
+      padding: 16px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.2s;
+      box-shadow: 0 6px 20px rgba(255,140,0,0.3);
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(255,140,0,0.4);
+    }
+
+    /* FEATURES */
+    .features {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .feature-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    .feature-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFD700;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: #B0AEA8;
+      line-height: 1.5;
+    }
+
+    /* FOOTER */
+    .footer {
+      background: rgba(10,10,15,0.95);
+      border-top: 1px solid rgba(255,165,0,0.15);
+      padding: 30px 24px;
+      text-align: center;
+    }
+
+    .footer-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFD700;
+      margin-bottom: 8px;
+    }
+
+    .footer-text {
+      font-size: 14px;
+      color: #B0AEA8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVIGATION -->
+  <nav>
+    <div class="logo">🚌 BusTicket Cameroun</div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-link active">Accueil</a>
+      <a href="trajets.html" class="nav-link">Trajets</a>
+      <a href="contact.html" class="nav-link">Contact</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <h1 class="hero-title">
+      Réservez votre ticket de bus<br/>au Cameroun en 2 minutes
+    </h1>
+    <p class="hero-sub">
+      Trouvez votre bus pour Douala, Yaoundé, Bamenda, Bafoussam et plus.
+      Paiement MTN MoMo & Orange Money.
+    </p>
+    <a href="trajets.html" class="cta-btn">🔍 Trouver mon bus</a>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Paiement sécurisé</div>
+      <div class="feature-desc">
+        MTN Mobile Money, Orange Money, Carte Bancaire. Remboursement si annulation.
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <div class="feature-title">Ticket WhatsApp</div>
+      <div class="feature-desc">
+        Reçu en 2 minutes sur WhatsApp et email. Zéro papier, 100% digital.
+      </div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🎟️</div>
+      <div class="feature-title">50 000+ voyageurs</div>
+      <div class="feature-desc">
+        Des milliers de Camerounais nous font confiance chaque mois.
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-title">🚌 BusTicket Cameroun</div>
+    <p class="footer-text">
+      © 2026 BusTicket Cameroun · Réservez toujours, voyagez quand vous voulez.
+    </p>
+  </footer>
+
+</body>
+</html>
